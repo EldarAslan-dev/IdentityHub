@@ -1,0 +1,30 @@
+# IdentityHub frontend contract
+
+The client calls only same-origin `/api`. Start the existing .NET API on `https://localhost:5080` and Vite on `https://localhost:5173`. Set the API process's `BrowserOrigins__0=https://localhost:5173`. Vite preserves the incoming host and origin and verifies the upstream certificate; production needs a same-origin HTTPS reverse proxy.
+
+## Route and API matrix
+
+| Screen | Access | Calls, request/response and states |
+|---|---|---|
+| `/login` | Public | `GET /api/auth/csrf` → request token; `POST /api/auth/login` with `{email,password}` → access grant or MFA challenge. 401/429 remain on the form; the password is cleared after a failed attempt. |
+| `/register` | Public | `POST /api/auth/register` with `{fullName,email,password}` → 201 verification required; duplicate 409. Registration does not sign the user in. |
+| `/verify-email` | Public | `POST /api/auth/verify-email` with `{userId,token}` → 204. Invalid/expired token → 400. The API has no resend route: the UI explains the limitation and sends no invented request. |
+| `/forgot-password`, `/reset-password` | Public | `POST /api/auth/forgot-password` with `{email}` → generic 202; `POST /api/auth/reset-password` with `{userId,token,newPassword}` → 204 and old families are revoked. On 400 the user can start a new request. |
+| `/mfa/challenge` | Active in-memory challenge | `POST /api/auth/mfa/challenge` with `{challengeToken,code,isRecoveryCode}` → access grant. Six digits for TOTP or a recovery code, never both. 401/429 are shown without leaking tokens. Reload loses the challenge and returns to login. |
+| `/account/security` | Member or Admin | `GET /api/me` → role/permission and MFA profile; `GET /api/sessions` → up to 100 active owned sessions; `DELETE /api/sessions/{id}` → 204, 404 for absent/unowned. The server response determines the current session. |
+| MFA dialog | Member or Admin | `POST /api/auth/mfa/setup` with `{password}` returns a local QR payload; `POST /api/auth/mfa/confirm` with `{code}` returns one-time recovery codes; `POST /api/auth/mfa/disable` with `{password,code}` → 204. Enable/disable is followed by interactive sign-in again. |
+| `/admin/users` | Admin + `users.read`; edit additionally `users.manage` | `GET /api/admin/users?search=&page=&pageSize=` → page; `PUT /api/admin/users/{id}/roles` with `{roles,version}` → updated user. Admin provisioning is seed-only; 409 covers stale version or the last active administrator. |
+| `/admin/roles` | Admin + `roles.manage` | `GET /api/admin/roles` → roles with permission codes and rowversions; `PUT /api/admin/roles/{id}/permissions` with `{permissionCodes,version}` → updated role. 409 reloads the affected role with `GET /api/admin/roles/{id}/permissions` and the matrix instead of auto-retrying. The Admin role's mandatory management permissions cannot be unchecked. |
+| `/admin/audit` | Admin + `audit.read` | `GET /api/admin/audit?from=&to=&action=&page=&pageSize=` → entries with IDs, outcome and trace, never a payload. Date boundaries are interpreted at midnight in Baku and sent as a half-open UTC interval. |
+| Session lifecycle | Same origin | `POST /api/auth/refresh {}` → rotated cookie/access grant; `POST /api/auth/logout` → 204 and cookie cleared. No Authorization header for these or CSRF/login/MFA challenge. Failed logout never claims the server session was revoked. |
+
+The browser supplies `Origin`; the client sends `X-CSRF-TOKEN` for cookie mutations. Access and challenge tokens are memory-only; refresh stays in the HttpOnly cookie. Auth mutations are serialized where browser Web Locks are available; refresh recovery is also single-flight within a tab. Only a protected GET is retried once after renewal. User-scoped queries are cancelled and caches cleared on logout or identity change. Client role guards do not replace server authorization. Error UI uses localized messages, not arbitrary server detail; unexpected errors can include the safe trace ID.
+
+The development mail sink is only for a local, authorized operator; it is not exposed in the member UI. For the demo, retrieve the verification/reset message using the admin-only `GET /api/dev/mail` and supply the ID/token through the manual forms. Never put these values in URLs, screenshots or test traces.
+
+## Local setup and checks
+
+1. Follow `docs/api-contract.md` to configure the API, migrate SQL Server, set `BrowserOrigins__0` above, and run `dotnet run --project Api --launch-profile https`.
+2. Use an existing trusted localhost development certificate. Export its PEM pair to a private local directory with `dotnet dev-certs https --export-path <private-dir>/localhost.pem --password <local-passphrase> --format PEM`. Set `DEV_HTTPS_CERT`, `DEV_HTTPS_KEY` (the generated `localhost.key`), and `DEV_HTTPS_PASSPHRASE` in the local process or an ignored `Client/.env.local`. If Kestrel uses a different development certificate, configure its public trust anchor with `DEV_API_CA`. The `DEV_*` settings are not exposed to client code.
+3. From `Client`: `npm ci`, `npm run dev`; visit `https://localhost:5173`. For static checks run `npm run lint`, `npm run typecheck`, `npm run test`, and `npm run build`.
+4. For browser tests start with an isolated SQL Server instance and available Chromium. In a fresh Windows PowerShell process, run `powershell.exe -NoProfile -File Client/scripts/run-local-e2e.ps1` from the repository root, with ports 5080/5173 free and the API built. Add `-UsePreview` after `npm run build` to verify the compiled client. The launcher creates a disposable-named database and random synthetic credentials, starts the unchanged API, and invokes the Playwright journeys and boundary specs in separate processes so each group starts with a fresh rate-limit window. It does not drop the database. For a separately started isolated API, configure `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`, the dev HTTPS settings above, and `NODE_EXTRA_CA_CERTS` pointing to the local trusted PEM. Optionally set `E2E_SCREENSHOTS_DIR` to capture verified pages. Never enable persistent storage state or traces for these credential flows.

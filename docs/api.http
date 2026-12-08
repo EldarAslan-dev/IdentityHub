@@ -1,0 +1,140 @@
+@base = https://localhost:5080
+@csrf = replace-with-request-token
+@access = replace-with-access-token
+@adminAccess = replace-with-admin-access-token
+@email = demo-member@example.test
+@password = replace-with-local-password
+@userId = 00000000-0000-0000-0000-000000000000
+@sessionId = 00000000-0000-0000-0000-000000000000
+@roleId = 00000000-0000-0000-0000-000000000000
+@mailToken = replace-with-dev-mail-token
+@version = AAAAAAAAAAA=
+@code = 123456
+@challengeToken = replace-with-challenge-token
+
+### SQL readiness
+GET {{base}}/health/ready
+
+### Register
+POST {{base}}/api/auth/register
+Content-Type: application/json
+
+{"fullName":"Demo Member","email":"{{email}}","password":"{{password}}"}
+
+### Local verification/reset messages (admin only)
+GET {{base}}/api/dev/mail
+Authorization: Bearer {{adminAccess}}
+
+### Verify
+POST {{base}}/api/auth/verify-email
+Content-Type: application/json
+
+{"userId":"{{userId}}","token":"{{mailToken}}"}
+
+### Get the CSRF request token; preserve its response cookie
+GET {{base}}/api/auth/csrf
+
+### Login (same cookie jar)
+POST {{base}}/api/auth/login
+Origin: {{base}}
+X-CSRF-TOKEN: {{csrf}}
+Content-Type: application/json
+
+{"email":"{{email}}","password":"{{password}}"}
+
+### Me
+GET {{base}}/api/me
+Authorization: Bearer {{access}}
+
+### Rotate refresh cookie (same cookie jar)
+POST {{base}}/api/auth/refresh
+Origin: {{base}}
+X-CSRF-TOKEN: {{csrf}}
+Content-Type: application/json
+
+{}
+
+### Own sessions
+GET {{base}}/api/sessions
+Authorization: Bearer {{access}}
+
+### Revoke a session
+DELETE {{base}}/api/sessions/{{sessionId}}
+Authorization: Bearer {{access}}
+
+### Enroll MFA
+POST {{base}}/api/auth/mfa/setup
+Authorization: Bearer {{access}}
+Content-Type: application/json
+
+{"password":"{{password}}"}
+
+### Confirm MFA
+POST {{base}}/api/auth/mfa/confirm
+Authorization: Bearer {{access}}
+Content-Type: application/json
+
+{"code":"{{code}}"}
+
+### Complete login with MFA
+POST {{base}}/api/auth/mfa/challenge
+Origin: {{base}}
+X-CSRF-TOKEN: {{csrf}}
+Content-Type: application/json
+
+{"challengeToken":"{{challengeToken}}","code":"{{code}}","isRecoveryCode":false}
+
+### Disable MFA
+POST {{base}}/api/auth/mfa/disable
+Authorization: Bearer {{access}}
+Content-Type: application/json
+
+{"password":"{{password}}","code":"{{code}}"}
+
+### Forgot password
+POST {{base}}/api/auth/forgot-password
+Content-Type: application/json
+
+{"email":"{{email}}"}
+
+### Reset password
+POST {{base}}/api/auth/reset-password
+Content-Type: application/json
+
+{"userId":"{{userId}}","token":"{{mailToken}}","newPassword":"{{password}}"}
+
+### Logout (same cookie jar)
+POST {{base}}/api/auth/logout
+Origin: {{base}}
+X-CSRF-TOKEN: {{csrf}}
+
+### Admin users
+GET {{base}}/api/admin/users?page=1
+Authorization: Bearer {{adminAccess}}
+
+### Update account roles
+PUT {{base}}/api/admin/users/{{userId}}/roles
+Authorization: Bearer {{adminAccess}}
+Content-Type: application/json
+
+{"roles":["Member"],"version":"{{version}}"}
+
+### Roles
+GET {{base}}/api/admin/roles
+Authorization: Bearer {{adminAccess}}
+
+### Role permissions
+GET {{base}}/api/admin/roles/{{roleId}}/permissions
+Authorization: Bearer {{adminAccess}}
+
+### Update permissions for Member
+PUT {{base}}/api/admin/roles/{{roleId}}/permissions
+Authorization: Bearer {{adminAccess}}
+Content-Type: application/json
+
+{"permissionCodes":["users.read"],"version":"{{version}}"}
+
+### Audit
+GET {{base}}/api/admin/audit?action=session.revoke&page=1
+Authorization: Bearer {{adminAccess}}
+

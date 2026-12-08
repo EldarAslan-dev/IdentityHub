@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">IdentityHub — Identity &amp; Access Management</title>
+  <desc id="desc">A navy banner with a blue shield. Accounts, MFA, sessions and permissions in one security center.</desc>
+  <rect width="1200" height="320" rx="28" fill="#14243A"/>
+  <path d="M1 78h1198M1 241h1198M762 1v318M1095 1v318" fill="none" stroke="#314968" stroke-opacity=".5"/>
+  <path d="M2 79h1196M2 240h1196" fill="none" stroke="#304665" stroke-dasharray="2 9" opacity=".55"/>
+  <rect x="55" y="47" width="201" height="33" rx="16.5" fill="#1E3658" stroke="#46658D"/>
+  <circle cx="73" cy="63.5" r="4" fill="#9ABDFB"/>
+  <text x="87" y="68" fill="#CDE0FD" font-family="system-ui, sans-serif" font-size="12" font-weight="700" letter-spacing="2.3">IDENTITY &amp; ACCESS</text>
+  <text x="51" y="149" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="72" font-weight="750" letter-spacing="-2">IdentityHub</text>
+  <text x="55" y="195" fill="#C8D9ED" font-family="system-ui, sans-serif" font-size="24" font-weight="500">Accounts, MFA, sessions and permissions</text>
+  <text x="55" y="227" fill="#C8D9ED" font-family="system-ui, sans-serif" font-size="24" font-weight="500">in one security center.</text>
+  <rect x="55" y="264" width="57" height="4" rx="2" fill="#739AF0"/>
+  <path d="M129 266h194" stroke="#436283" stroke-linecap="round"/>
+  <g fill="none">
+    <circle cx="954" cy="160" r="128" stroke="#7AA7F2" stroke-opacity=".38" stroke-dasharray="3 8"/>
+    <circle cx="954" cy="160" r="102" stroke="#7AA7F2" stroke-opacity=".40"/>
+    <circle cx="954" cy="160" r="81" fill="#1E3A60" stroke="#537AAB"/>
+    <path d="M786 160h334M954 12v296" stroke="#4A6C95" stroke-opacity=".55"/>
+    <path d="M955 82l63 24v46c0 36-24 64-63 82-39-18-63-46-63-82v-46l63-24Z" fill="#3159B8" stroke="#B4D0FF" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M955 98l49 19v35c0 28-18 51-49 67-31-16-49-39-49-67v-35l49-19Z" fill="#244A98" stroke="#88AEFB" stroke-opacity=".7" stroke-width="1.4"/>
+    <path d="m931 158 17 17 32-36" stroke="#F1F7FF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M822 112h14m-7-7v14m245 67h14m-7-7v14" stroke="#9ABDFB" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+  <circle cx="884" cy="58" r="4.5" fill="#A1C5FF"/>
+  <circle cx="1041" cy="251" r="4" fill="#7BA5ED"/>
+</svg>

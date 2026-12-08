@@ -1,0 +1,25 @@
+:root {
+  color-scheme: light;
+  --bg: #f5f7fa;
+  --surface: #fff;
+  --text: #17263a;
+  --muted: #536579;
+  --subtle: #64748b;
+  --border: #dce4ee;
+  --primary: #3159b8;
+  --primary-hover: #24489e;
+  --primary-soft: #edf3ff;
+  --navy: #14243a;
+  --navy-ink: #e8eff7;
+  --success: #13724e;
+  --success-soft: #e7f6ee;
+  --warning: #835300;
+  --warning-soft: #fff3d9;
+  --danger: #b42318;
+  --danger-soft: #fef0ed;
+  --ring: #255bc8;
+  --shadow: 0 8px 24px #14243a0a;
+  --radius: 14px;
+  --sidebar: 240px;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
